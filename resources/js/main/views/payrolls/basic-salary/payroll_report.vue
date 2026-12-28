@@ -19,14 +19,12 @@
     </AdminPageHeader>
 
     <admin-page-filters>
-        <a-row :gutter="[16, 16]">
-            <a-col :xs="24" :sm="24" :md="12" :lg="14" :xl="14">
-                <a-row :gutter="[16, 16]" justify="end">
-                    <a-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
+        <a-row :gutter="[16, 16]" justify="space-between" align="middle">
+            <a-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
                         <a-space>
                             <!-- Month Selector -->
                             <a-select style="width: 120px" v-model:value="filters.month" placeholder="Select month"
-                                @change="fetchPayrollData">
+                                @change="onFilterChange">
                                 <a-select-option v-for="month in 12" :key="month" :value="month">
                                     {{
                                         new Date(
@@ -42,7 +40,7 @@
 
                             <!-- Year Selector (last 5 years) -->
                             <a-select style="width: 100px" v-model:value="filters.year" placeholder="Select year"
-                                @change="fetchPayrollData">
+                                @change="onFilterChange">
                                 <a-select-option v-for="year in Array.from(
                                     { length: 5 },
                                     (_, i) => new Date().getFullYear() - i
@@ -51,8 +49,19 @@
                                 </a-select-option>
                             </a-select>
                         </a-space>
-                    </a-col>
-                </a-row>
+            </a-col>
+
+            <!-- Search (right side) -->
+            <a-col :xs="24" :sm="24" :md="10" :lg="8" :xl="6">
+                <a-input-search
+                    style="width: 100%"
+                    v-model:value="filters.search"
+                    placeholder="Search by employee name or number"
+                    allow-clear
+                    :loading="loading"
+                    @change="onSearchInput"
+                    @search="onFilterChange"
+                />
             </a-col>
         </a-row>
     </admin-page-filters>
@@ -156,6 +165,7 @@ export default {
         const filters = ref({
             month: new Date().getMonth() + 1,
             year: new Date().getFullYear(),
+            search: "",
         });
         const pagination = ref({
             current: 1,
@@ -223,6 +233,7 @@ export default {
                     year: filters.value.year,
                     page: pagination.value.current,
                     limit: pagination.value.pageSize,
+                    search: (filters.value.search || "").trim(),
                     fields:
                         "id,xid,employee_id,x_employee_id,employee.name,month,year," +
                         "basic,hra,allowance,food_allowance,total_earnings," +
@@ -282,6 +293,20 @@ export default {
             fetchPayrollData();
         };
 
+        // Month/year/search changed: go back to page 1 and reload
+        const onFilterChange = () => {
+            clearTimeout(searchTimer);
+            pagination.value.current = 1;
+            fetchPayrollData();
+        };
+
+        // Wait until the user stops typing before searching
+        let searchTimer = null;
+        const onSearchInput = () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(onFilterChange, 400);
+        };
+
         // Fetch initial data
         fetchPayrollData();
 
@@ -297,6 +322,8 @@ export default {
             downloadLoadingIds,
             handleTableChange,
             fetchPayrollData,
+            onFilterChange,
+            onSearchInput,
         };
     },
 };

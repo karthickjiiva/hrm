@@ -71,7 +71,7 @@ class PayrollExport implements
                 'DESIGNATION' => $payroll->employee->designation->name ?? '-',
                 'NEW GROSS' => $this->formatAmount($payroll->total_earnings),
                 'BASIC 60%' => $this->formatAmount($payroll->basic),
-                'LIMIT' => 15000, 
+                'LIMIT' => 25000,
                 'HRA 30%' => $this->formatAmount($payroll->hra),
                 'CONVEY 10%' => $this->formatAmount($payroll->allowance),
                 'GROSS PAY' => $this->formatAmount($payroll->total_earnings),

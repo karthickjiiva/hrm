@@ -43,9 +43,17 @@ public function index()
     if ($request->has('year')) {
         $query->where('year', $request->year);
     }
-    
- 
-    
+
+    // Search by employee name or employee number
+    $search = trim((string) $request->get('search', ''));
+    if ($search !== '') {
+        $query->whereHas('employee', function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+              ->orWhere('employee_number', 'like', "%{$search}%");
+        });
+    }
+
+
     // Get paginated results
     $payrolls = $query->paginate($request->get('limit', 10));
     

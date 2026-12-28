@@ -69,8 +69,8 @@ class PfreportExport implements FromCollection, WithHeadings, WithStyles, WithCo
             $employeeType = $employee->employeeType;
             $pfPensionScheme = $employeeType->pf_pension_scheme ?? null;
     
-            $epsWages = ceil($payroll->basic > 15000 ? 15000.0 : ($payroll->basic ?? 0));
-            $edliWages = ceil($payroll->basic > 15000 ? 15000.0 : ($payroll->basic ?? 0));
+            $epsWages = ceil($payroll->basic > 25000 ? 25000.0 : ($payroll->basic ?? 0));
+            $edliWages = ceil($payroll->basic > 25000 ? 25000.0 : ($payroll->basic ?? 0));
             $eeShare = ceil(($payroll->basic ?? 0) * 0.12);
             $epsContribution = ceil($epsWages * 0.0833);
             $edliShare = ceil($edliWages * 0.03666);
