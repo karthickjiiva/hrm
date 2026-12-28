@@ -162,11 +162,20 @@ trait UserTraits
     {
 
         $company = Company::find($user->company_id);
-        $userEmployeeNumber = substr($user->employee_number, 4, 4);
 
-        $userEmployeeNumber = $userEmployeeNumber + 1;
+        if (!$company) {
+            return;
+        }
 
-        $increasedNumber = str_pad($userEmployeeNumber,  $company->employee_id_digits, '0', STR_PAD_LEFT);
+        // Only numbers using the company prefix (e.g. emp-0015) move the counter.
+        // Any other format (e.g. BCIPL-P-503) is a separate series, so leave it as it is.
+        $pattern = '/^' . preg_quote((string) $company->employee_id_prefix, '/') . '-(\d{1,18})$/i';
+
+        if (!preg_match($pattern, trim((string) $user->employee_number), $matches)) {
+            return;
+        }
+
+        $increasedNumber = str_pad((int) $matches[1] + 1, (int) $company->employee_id_digits, '0', STR_PAD_LEFT);
         $company->employee_id_start = $increasedNumber;
 
         $company->save();

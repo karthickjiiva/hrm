@@ -997,14 +997,14 @@
                             </a-form-item>
                         </a-col>
                     </a-row>
-                    <a-form-item label="Resignation">
+                    <a-form-item label="Resignation" name="has_resigned">
     <a-switch v-model:checked="formData.has_resigned" />
 </a-form-item>
 
 <a-row :gutter="16" v-if="formData.has_resigned">
     <a-col :xs="24" :sm="24" :md="12" :lg="12">
         <a-form-item
-            label="Resignation Date"
+            label="Resignation Date" name="resignation_date"
             :help="rules.resignation_date ? rules.resignation_date.message : null"
             :validateStatus="rules.resignation_date ? 'error' : null"
         >
@@ -1018,7 +1018,7 @@
     </a-col>
 
     <a-col :xs="24" :sm="24" :md="12" :lg="12">
-        <a-form-item label="Resignation Reason">
+        <a-form-item label="Resignation Reason" name="resignation_reason">
             <a-input
                 v-model:value="formData.resignation_reason"
                 placeholder="Enter reason"

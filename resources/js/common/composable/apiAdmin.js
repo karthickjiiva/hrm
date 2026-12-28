@@ -12,13 +12,11 @@ const api = (defaultTabName = "") => {
     const addEditActiveTab = ref(defaultTabName);
 
     const extractFormItemNames = (formItems) => {
-        return Array.from(formItems).map((item) =>
-            item
-                .querySelector("label")
-                .getAttribute("for")
-                .replace("form_item_", "")
-                .trim()
-        );
+        // Form items without a name have no "for" on their label, so skip them
+        return Array.from(formItems)
+            .map((item) => item.querySelector("label")?.getAttribute("for"))
+            .filter((name) => name)
+            .map((name) => name.replace("form_item_", "").trim());
     };
 
     // Function to find the common prefix in an array of strings
@@ -161,6 +159,8 @@ const api = (defaultTabName = "") => {
                     };
                 }
 
+                loading.value = false;
+
                 if (configObject.error) {
                     configObject.error(err);
                 }
@@ -194,8 +194,6 @@ const api = (defaultTabName = "") => {
                         addEditActiveTab.value = inActiveTabFields.tab;
                     }
                 }
-
-                loading.value = false;
             });
     };
 
